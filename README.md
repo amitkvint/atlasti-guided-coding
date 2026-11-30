@@ -90,6 +90,7 @@ GitHub's "Cite this repository" button gives the same reference in APA and BibTe
 
 | Version | DOI |
 |---|---|
+| 1.3.0 (2026-11-30) | [10.5281/zenodo.24680774](https://doi.org/10.5281/zenodo.24680774) |
 | 1.2.0 (2026-11-11) | [10.5281/zenodo.24142065](https://doi.org/10.5281/zenodo.24142065) |
 | 1.1.0 (2026-09-18) | [10.5281/zenodo.22826823](https://doi.org/10.5281/zenodo.22826823) |
 
