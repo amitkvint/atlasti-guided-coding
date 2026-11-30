@@ -36,7 +36,8 @@ def figures(rows):
     proposed_new = {c for r in items for c in r.get("new_codes", [])}
     created_new = ({c for r in written for c in r.get("new_codes", []) if c in r["final_codes"]} |
                    {r["code"] for r in rows if r["kind"] == "codebook" and r["action"] == "create"})
-    applications = [c for r in written for c in r["final_codes"]]
+    # annotate: a note on a quotation that already existed; its codes are not this session's
+    applications = [c for r in written if r["rec"] != "annotate" for c in r["final_codes"]]
     proposed_new |= created_new  # a code created was necessarily proposed
     # overruled: the researcher's decision went against the recommendation
     overruled = [r for r in items if
@@ -52,7 +53,7 @@ def figures(rows):
         "NEW codes created": len(created_new),
         "NEW codes declined": len(proposed_new - created_new),
         "NEW codes created, not yet applied": len(created_new - set(applications)),
-        "uncoded anchors": sum(1 for r in written if not r["final_codes"]),
+        "uncoded anchors": sum(1 for r in written if r["rec"] == "annotate" or not r["final_codes"]),
         "skip recommendations": sum(1 for r in items if r["rec"] == "skip"),
         "skip ratio": round(sum(1 for r in items if r["rec"] == "skip") / max(1, len(items)), 2),
         "presented strong/arguable/stretch": "/".join(

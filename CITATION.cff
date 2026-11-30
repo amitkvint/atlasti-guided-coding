@@ -7,8 +7,8 @@ authors:
   - family-names: Kvint
     given-names: Amit
     website: "https://amitkvint.com"
-version: 1.2.0
-date-released: "2026-11-11"
+version: 1.3.0
+date-released: "2026-11-30"
 license: MIT
 doi: 10.5281/zenodo.22826822
 identifiers:

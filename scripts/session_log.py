@@ -5,10 +5,12 @@ One JSON line per item presented to the researcher, written once the item is
 decided. The log is the source for figures.py and for the close-out check.
 
 Add an item:
-  session_log.py add LOG.jsonl --rec suggest|skip|anchor --decision use|modify|skip|decline
+  session_log.py add LOG.jsonl --rec suggest|skip|anchor|annotate --decision use|modify|skip|decline
       [--label strong|arguable|stretch] [--codes "A;B"] [--new-codes "C"]
       [--final-codes "A"] [--start N --end N] [--qid ID] [--comment]
       [--pass main|contrary] [--note "..."]
+  (--rec annotate: a note added to a quotation that already existed, the
+  researcher's or a colleague's, with its codes left as they were; give --qid.)
 Record a process lapse (an error in how the work was done, even a harmless one):
   session_log.py lapse LOG.jsonl --note "what happened"
 Record a codebook change made in the project (on the researcher's decision):
@@ -71,6 +73,11 @@ def compare(a):
         if not q:
             problems.append(f"item {r['item']}: quotation {qid} is in the log but not in the project")
             continue
+        if r["rec"] == "annotate":
+            # a note on a quotation that already existed: its span and codes are not ours
+            if r["comment"] and not q.get("comment"):
+                problems.append(f"item {r['item']}: note agreed but missing in project")
+            continue
         if (q["start"], q["end"]) != (r["start"], r["end"]):
             problems.append(f"item {r['item']}: span in project {q['start']}-{q['end']}, "
                             f"log {r['start']}-{r['end']}")
@@ -94,7 +101,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("add")
     p.add_argument("log")
-    p.add_argument("--rec", required=True, choices=["suggest", "skip", "anchor"])
+    p.add_argument("--rec", required=True, choices=["suggest", "skip", "anchor", "annotate"])
     p.add_argument("--decision", required=True, choices=["use", "modify", "skip", "decline"])
     p.add_argument("--label", choices=["strong", "arguable", "stretch"])
     p.add_argument("--codes", default="")

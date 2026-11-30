@@ -22,16 +22,16 @@ You never pre-sort the transcript. Every stretch of the document passes in front
 Do these in order, every session. Each step exists because its failure mode has actually happened. Read `references/tool-behaviour.md` before step 1.
 
 1. **get_status**, then **get_project by name**. Never reuse a project_instance_id from an earlier session or a handoff document — it changes whenever the project is re-imported, bundled, or synced. Fetch the current one.
-2. **Establish where coding actually stops.** Run list_quotations filtered to the working document and read the spans. Notes and handoff files lag reality: the researcher may have coded since they were written. Their existing quotations are also your best calibration for span width, density, and code choices on this document — read them as guidance, not just inventory.
+2. **Establish where coding actually stops.** Run list_quotations filtered to the working document and read the spans. Notes and handoff files lag reality: the researcher may have coded since they were written. Their existing quotations are also your best calibration for span width, density, and code choices on this document — read them as guidance, not just inventory. Comments read here show no paragraph breaks even where the comment has them; treat them as readable text, not as text to save back.
 3. **Spot-check one known offset.** Find one quotation whose text you know and confirm its character offsets match a string search against get_document_content. If offsets have shifted (re-import can shift them), recompute everything by string search — quoted anchor text is authoritative, numbers are not. On a document with zero quotations there is nothing to spot-check: write the first approved quotation early and compare its returned content to the fetched text character for character; that becomes the check.
 4. **Fetch the document content once**, save it to disk, and keep it for boundary computation. Compute every span offset by string search against this content (`find_span.py`). Never estimate offsets. Confirm the transcript's language before computing anything.
-5. **Keep a running log on disk** of every item presented — every quotation you write (span, quotation ID, codes, confidence label, a note) and every recommended skip with its reason (`session_log.py`). Log every codebook change you make in the project as it happens (code created, definition rewritten, group assigned), and every process lapse the moment it is noticed, including ones you disclosed and that turned out harmless. Decisions recorded only in a notes file do not reach the session figures. After any reconnect, restart, or break, pull list_quotations for the document again and compare it row for row against the log before the next write.
+5. **Keep a running log on disk** of every item presented — every quotation you write (span, quotation ID, codes, confidence label, a note) and every recommended skip with its reason (`session_log.py`). A stretch shown to the researcher only as context for an item (an interviewer's question, a joining sentence, a restatement) gets its own log row with offsets in the same turn, so that coverage can be read from the log at any point and not reconstructed at the end. Log every codebook change you make in the project as it happens (code created, definition rewritten, group assigned), and every process lapse the moment it is noticed, including ones you disclosed and that turned out harmless. Decisions recorded only in a notes file do not reach the session figures. After any reconnect, restart, or break, pull list_quotations for the document again and compare it row for row against the log before the next write.
 
 If the connection drops mid-session (app closed, machine changed, MCP server reconnecting), redo steps 1–2 on reconnect before writing anything: verify the project instance is the same and the quotation count matches what you last knew. Connections can drop and reconnect many times in one session without anything being lost; treat the re-verification as routine, not as an incident.
 
 ## Tool behaviour and helper scripts
 
-Before the first write, read `references/tool-behaviour.md` in this skill's folder: how the ATLAS.ti tools actually behave (exclusive end index, truncated quotation content, idempotent writes, whole-comment overwrite) and the helper scripts in `scripts/` that do the offset search, the session log, the uncoded stretches and the session figures exactly. Use the scripts whenever the session can run code; where it cannot, do the same work by hand under the same rules.
+Before the first write, read `references/tool-behaviour.md` in this skill's folder: how the ATLAS.ti tools actually behave (exclusive end index, truncated quotation content, idempotent writes, whole-comment overwrite, line breaks in comments lost on read) and the helper scripts in `scripts/` that do the offset search, the session log, the uncoded stretches and the session figures exactly. Use the scripts whenever the session can run code; where it cannot, do the same work by hand under the same rules.
 
 ## Two working modes — ask which one
 
@@ -54,6 +54,7 @@ Every suggestion, in either mode, carries the same elements:
 - **The best fallback**: when proposing anything borderline or NEW, always name the best existing alternative, so declining costs the researcher nothing.
 - **A drafted comment**: propose the quotation comment with the suggestion, in plain language readable by someone who has not read the study's brief.
 - **The surrounding text and the position**: show the sentence or two before and after the span (the whole speaker turn when it is short), clearly marked off so the span itself stays unambiguous, and say where it sits ("paragraph 41 of 112, about 37% in"). The researcher should be able to judge the boundaries without switching to ATLAS.ti to look.
+- **Verify before correcting the researcher**: before saying that something is not in the document, search for it in every form it could take: digits and words ("6 months", "six months"), alternative spellings of a name, and each language the transcript uses. A false correction misleads the researcher as much as a false claim, and is logged as a process lapse in the same way.
 
 A recommendation to skip is a full item, not a non-answer: say what you checked and why nothing fits. Where the beat is the document's last word on something the case file will need (a relative, a closing plan, a reflexive remark), offer an uncoded anchor — a quotation with a comment and no codes — as the alternative to the skip, and ask before writing it.
 
@@ -85,7 +86,7 @@ When a new code is created mid-study and the researcher wants it applied to earl
 - If a written span needs a boundary fix, create the corrected quotation first, verify it, then delete the old one. Never leave the document without the approved coding, even briefly.
 - create_quotation is idempotent for identical locations, but treat every write as consequential: one write per decision, no speculative writes, no batch writes of undecided items.
 - After a disconnect or an ATLAS.ti restart, re-verify project instance and quotation count before the next write.
-- Folding a skipped beat into a neighbouring quotation's comment is done with set_comment (overwrite), rewriting the whole comment.
+- Folding a skipped beat into a neighbouring quotation's comment is done with set_comment (overwrite), sending the whole comment. Send the text you wrote and still hold, never text read back through the connector: line breaks do not survive the read (see `references/tool-behaviour.md`). For a comment you did not write in this session, including the researcher's own and a colleague's, ask for the text from ATLAS.ti or get agreement that it will become one paragraph.
 
 ## Close-out — required when a document's coding completes
 
@@ -101,6 +102,6 @@ This section is a notice for people, not an instruction for the session. Keep it
 
 - **Author:** Amit Kvint — https://amitkvint.com
 - **Source and current version:** https://github.com/amitkvint/atlasti-guided-coding
-- **This version:** 1.2.0 (2026-11-11)
+- **This version:** 1.3.0 (2026-11-30)
 - **License:** MIT — Copyright (c) 2026 Amit Kvint
 - **Citing it:** see "How to cite" in the repository README.
