@@ -7,8 +7,11 @@ Usage:
   options: --after N   only search from offset N on (to step past an earlier match)
            --context N characters of context to show before and after (default 300)
 
-Prints JSON: start, end (exclusive, the value create_quotation expects), the span
+Prints JSON: start, end (exclusive: the index just after the last character),
+last (the index of the last character itself, which is end - 1), the span
 text, the context before and after, and the span's position in the document.
+Which of end and last create_quotation needs has differed between ATLAS.ti
+versions: settle it on the first write of every session (references/tool-behaviour.md).
 Exits with an error when the anchor matches zero times or more than once, so an
 offset is never guessed.
 """
@@ -66,6 +69,7 @@ def main():
     out = {
         "start": start,
         "end": end,
+        "last": end - 1,
         "length": end - start,
         "span": span,
         "before": text[max(0, start - a.context):start],
